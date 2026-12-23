@@ -46,6 +46,7 @@ function EquipmentListPage() {
   const { user } = useAuth();
   const location = useLocation();
   const savedListState = location.state?.equipmentList;
+  const savedPendingState = location.state?.pending;
   const initialListPage = Number(savedListState?.page) > 0 ? Number(savedListState.page) : 1;
   const initialListPageSize = PAGE_SIZE_OPTIONS.includes(Number(savedListState?.pageSize))
     ? Number(savedListState.pageSize)
@@ -53,6 +54,9 @@ function EquipmentListPage() {
   const initialListFilters = savedListState?.filters
     ? { ...initialFilters, ...savedListState.filters }
     : initialFilters;
+  const initialSavedPendingFilters = savedPendingState?.filters
+    ? { ...initialPendingFilters, ...savedPendingState.filters }
+    : initialPendingFilters;
   const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(user?.perfil);
   const [filters, setFilters] = useState(initialListFilters);
   const [equipamentos, setEquipamentos] = useState([]);
@@ -89,11 +93,11 @@ function EquipmentListPage() {
   const [customOptionName, setCustomOptionName] = useState('');
   const [customOptionSaving, setCustomOptionSaving] = useState(false);
   const [customOptionError, setCustomOptionError] = useState('');
-  const [pendingModalOpen, setPendingModalOpen] = useState(false);
+  const [pendingModalOpen, setPendingModalOpen] = useState(Boolean(savedPendingState));
   const [pendingLoading, setPendingLoading] = useState(false);
   const [pendingError, setPendingError] = useState('');
   const [pendingData, setPendingData] = useState({ total: 0, resumo: [], tipos: [], items: [] });
-  const [pendingFilters, setPendingFilters] = useState(initialPendingFilters);
+  const [pendingFilters, setPendingFilters] = useState(initialSavedPendingFilters);
   const [renameError, setRenameError] = useState('');
   const fileInputRef = useRef(null);
 
@@ -102,6 +106,7 @@ function EquipmentListPage() {
     loadModelos();
     loadMotivos();
     loadFilterOptions();
+    if (savedPendingState) loadPendingItems(initialSavedPendingFilters);
   }, []);
 
   useEffect(() => {
@@ -1250,7 +1255,7 @@ function PendingItemsModal({
                       <Link
                         className="btn btn-secondary h-9 w-9 px-0"
                         to={`/equipamentos/${item.id}/editar`}
-                        state={{ equipmentList: equipmentListState }}
+                        state={{ equipmentList: equipmentListState, pending: { filters } }}
                         title="Editar"
                         aria-label="Editar"
                       >

@@ -76,8 +76,12 @@ function EquipmentFormPage({ mode }) {
   const shouldAskResolvido = form.origem === 'CAIXA_OS' && !isVenda && !isFinalizedDiscard;
 
   function navigateToEquipmentList() {
-    const equipmentList = location.state?.equipmentList;
-    navigate('/equipamentos', equipmentList ? { state: { equipmentList } } : undefined);
+    const { equipmentList, pending } = location.state || {};
+    const state = {
+      ...(equipmentList ? { equipmentList } : {}),
+      ...(pending ? { pending } : {})
+    };
+    navigate('/equipamentos', Object.keys(state).length > 0 ? { state } : undefined);
   }
   useEffect(() => {
     if (isEdit) loadEquipamento();
@@ -447,7 +451,10 @@ function EquipmentFormPage({ mode }) {
         <Link
           className="btn btn-secondary"
           to="/equipamentos"
-          state={location.state?.equipmentList ? { equipmentList: location.state.equipmentList } : undefined}
+          state={location.state?.equipmentList || location.state?.pending ? {
+            ...(location.state.equipmentList ? { equipmentList: location.state.equipmentList } : {}),
+            ...(location.state.pending ? { pending: location.state.pending } : {})
+          } : undefined}
         >
           <ArrowLeft size={16} aria-hidden="true" />
           Voltar
