@@ -531,6 +531,31 @@ const equipamentoService = {
       avisos.push(...prepared.avisos);
     });
 
+    const rowsWithoutCity = preparedRows.filter((item) => item.data.equipe && !item.data.cidade);
+    if (rowsWithoutCity.length > 0) {
+      const teamCities = await prisma.equipeCidade.findMany({
+        where: { ativo: true },
+        select: { equipe: true, cidade: true }
+      });
+      const citiesByTeam = buildImportCitiesByTeam(teamCities);
+
+      for (const item of rowsWithoutCity) {
+        const cities = citiesByTeam.get(normalizeTeamName(item.data.equipe));
+
+        if (cities?.size === 1) {
+          item.data.cidade = cities.values().next().value;
+        } else {
+          avisos.push(buildImportWarning(
+            item.lineNumber,
+            'CIDADE',
+            cities?.size > 1
+              ? 'Equipe associada a mais de uma cidade. Informe a cidade no CSV.'
+              : 'Equipe sem cidade cadastrada. Informe a cidade no CSV ou cadastre a equipe.'
+          ));
+        }
+      }
+    }
+
     const imported = [];
 
     for (const batch of chunkArray(preparedRows, IMPORT_BATCH_SIZE)) {
@@ -821,6 +846,26 @@ const equipamentoService = {
     return result;
   }
 };
+
+function normalizeTeamName(value) {
+  return normalizeText(value || '').replace(/\s+/g, ' ');
+}
+
+function buildImportCitiesByTeam(teamCities) {
+  const citiesByTeam = new Map();
+
+  for (const { equipe, cidade } of teamCities) {
+    const team = normalizeTeamName(equipe);
+    const cityKey = normalizeTeamName(cidade);
+    if (!team || !cityKey) continue;
+
+    if (!citiesByTeam.has(team)) citiesByTeam.set(team, new Map());
+    const cities = citiesByTeam.get(team);
+    if (!cities.has(cityKey)) cities.set(cityKey, cidade.trim());
+  }
+
+  return new Map([...citiesByTeam].map(([team, cities]) => [team, new Set(cities.values())]));
+}
 
 function prepareImportRow(row, lineNumber, actorId) {
   const missingRequired = collectMissingRequiredImportFields(row);
