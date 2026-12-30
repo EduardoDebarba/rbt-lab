@@ -1156,6 +1156,8 @@ function buildReusedSerialWhere(filters = {}) {
 function buildPendingItemsWhere(filters = {}) {
   const where = { ativo: true };
   applyEnumFilter(where, 'origem', filters.origem);
+  const situacoes = parseList(filters.situacaoFinal).filter((value) => ['REAPROVEITADO', 'DESCARTE', 'RMA'].includes(value));
+  applyEnumFilter(where, 'situacaoFinal', situacoes);
   if (filters.numeroSerie) where.numeroSerie = { contains: filters.numeroSerie, mode: 'insensitive' };
   applyTextFilter(where, 'modelo', filters.modelo);
   applyTextFilter(where, 'cidade', filters.cidade);

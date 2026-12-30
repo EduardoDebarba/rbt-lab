@@ -28,12 +28,15 @@ const initialFilters = {
 
 const initialPendingFilters = {
   tipoPendencia: [],
+  situacaoFinal: [],
   numeroSerie: '',
   origem: [],
   modelo: [],
   cidade: [],
   equipe: []
 };
+
+const PENDING_SITUACOES = SITUACOES.filter(({ value }) => ['REAPROVEITADO', 'DESCARTE', 'RMA'].includes(value));
 
 const RESOLVIDO_OPTIONS = [
   { value: 'true', label: 'Sim' },
@@ -1140,6 +1143,13 @@ function PendingItemsModal({
               placeholder="Filtrar por pendência"
               emptyText="Nenhuma pendência encontrada."
               onChange={(values) => onFilterChange('tipoPendencia', values)}
+            />
+            <MultiSelectField
+              label="Situação Final"
+              value={filters.situacaoFinal}
+              options={PENDING_SITUACOES}
+              placeholder="Filtrar por situação final"
+              onChange={(values) => onFilterChange('situacaoFinal', values)}
             />
             <TextField
               label="SN"
