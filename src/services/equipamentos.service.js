@@ -535,12 +535,23 @@ const equipamentoService = {
     if (rowsWithoutCity.length > 0) {
       const teamCities = await prisma.equipeCidade.findMany({
         where: { ativo: true },
-        select: { equipe: true, cidade: true }
+        select: { tipo: true, equipe: true, cidade: true }
       });
       const citiesByTeam = buildImportCitiesByTeam(teamCities);
+      const missingTeamCities = rowsWithoutCity.filter((item) => !findImportCities(citiesByTeam, item.data.equipe));
+      let historicalCitiesByTeam;
+
+      if (missingTeamCities.length > 0) {
+        const historicalTeams = await prisma.equipamento.groupBy({
+          by: ['equipe', 'cidade'],
+          where: { ativo: true, equipe: { not: null }, cidade: { not: null } }
+        });
+        historicalCitiesByTeam = buildImportCitiesByTeam(historicalTeams);
+      }
 
       for (const item of rowsWithoutCity) {
-        const cities = citiesByTeam.get(normalizeTeamName(item.data.equipe));
+        const cities = findImportCities(citiesByTeam, item.data.equipe)
+          || findImportCities(historicalCitiesByTeam, item.data.equipe);
 
         if (cities?.size === 1) {
           item.data.cidade = cities.values().next().value;
@@ -550,7 +561,7 @@ const equipamentoService = {
             'CIDADE',
             cities?.size > 1
               ? 'Equipe associada a mais de uma cidade. Informe a cidade no CSV.'
-              : 'Equipe sem cidade cadastrada. Informe a cidade no CSV ou cadastre a equipe.'
+              : 'Cidade não encontrada para a equipe. Informe a cidade no CSV ou cadastre a equipe.'
           ));
         }
       }
@@ -848,23 +859,53 @@ const equipamentoService = {
 };
 
 function normalizeTeamName(value) {
-  return normalizeText(value || '').replace(/\s+/g, ' ');
+  return normalizeText(value || '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
 }
 
 function buildImportCitiesByTeam(teamCities) {
   const citiesByTeam = new Map();
 
-  for (const { equipe, cidade } of teamCities) {
+  for (const { tipo, equipe, cidade } of teamCities) {
     const team = normalizeTeamName(equipe);
     const cityKey = normalizeTeamName(cidade);
     if (!team || !cityKey) continue;
 
-    if (!citiesByTeam.has(team)) citiesByTeam.set(team, new Map());
-    const cities = citiesByTeam.get(team);
-    if (!cities.has(cityKey)) cities.set(cityKey, cidade.trim());
+    const typed = team.match(/^(equipe|suporte)\s*(\d+)$/);
+    const numeric = team.match(/^(\d+)$/);
+    const number = typed?.[2] || numeric?.[1];
+    const teamType = typed?.[1] || (numeric && ['EQUIPE', 'SUPORTE'].includes(tipo) ? tipo.toLowerCase() : '');
+    const keys = [`name:${team}`];
+    if (number) {
+      const normalizedNumber = number.replace(/^0+(?=\d)/, '');
+      keys.push(`number:${normalizedNumber}`);
+      if (teamType) keys.push(`${teamType}:${normalizedNumber}`);
+      if (numeric && !teamType) keys.push(`untyped:${normalizedNumber}`);
+    }
+
+    for (const key of keys) {
+      if (!citiesByTeam.has(key)) citiesByTeam.set(key, new Map());
+      const cities = citiesByTeam.get(key);
+      if (!cities.has(cityKey)) cities.set(cityKey, cidade.trim());
+    }
   }
 
-  return new Map([...citiesByTeam].map(([team, cities]) => [team, new Set(cities.values())]));
+  return citiesByTeam;
+}
+
+function findImportCities(citiesByTeam, value) {
+  if (!citiesByTeam) return undefined;
+
+  const team = normalizeTeamName(value);
+  const typed = team.match(/^(equipe|suporte)\s*(\d+)$/);
+  const numeric = team.match(/^(\d+)$/);
+  const normalizeNumber = (number) => number.replace(/^0+(?=\d)/, '');
+
+  if (typed) {
+    const number = normalizeNumber(typed[2]);
+    return citiesByTeam.get(`${typed[1]}:${number}`) || citiesByTeam.get(`untyped:${number}`);
+  }
+  if (numeric) return citiesByTeam.get(`number:${normalizeNumber(numeric[1])}`);
+  return citiesByTeam.get(`name:${team}`);
 }
 
 function prepareImportRow(row, lineNumber, actorId) {
