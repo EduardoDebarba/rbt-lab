@@ -830,12 +830,12 @@ function DashboardPage() {
             maxVisibleOptions={1000}
             onChange={(values) => updateFilter('motivo', values)}
           />
-          <SelectField
+          <MultiSelectField
             label="Resolvido"
-            value={filters.resolvido}
+            value={filters.resolvido ? [filters.resolvido] : []}
             options={RESOLVIDO_OPTIONS}
             placeholder="Filtrar por resolvido"
-            onChange={(event) => updateFilter('resolvido', event.target.value)}
+            onChange={(values) => updateFilter('resolvido', values.at(-1) || '')}
           />
           <MultiSelectField
             label="Status"

@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal.jsx';
 import ErrorAlert from '../components/ErrorAlert.jsx';
-import { MultiSelectField, SearchableMultiSelectField, SelectField, TextField } from '../components/FormFields.jsx';
+import { MultiSelectField, SearchableMultiSelectField, TextField } from '../components/FormFields.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import api, { getBackendMessage } from '../lib/api';
 import { useAuth } from '../lib/auth.jsx';
@@ -694,12 +694,12 @@ function EquipmentListPage() {
             placeholder="Filtrar por situação final"
             onChange={(values) => updateFilter('situacaoFinal', values)}
           />
-          <SelectField
+          <MultiSelectField
             label="Resolvido"
-            value={filters.resolvido}
+            value={filters.resolvido ? [filters.resolvido] : []}
             options={RESOLVIDO_OPTIONS}
             placeholder="Filtrar por resolvido"
-            onChange={(event) => updateFilter('resolvido', event.target.value)}
+            onChange={(values) => updateFilter('resolvido', values.at(-1) || '')}
           />
         </div>
 
