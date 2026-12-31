@@ -1089,6 +1089,7 @@ function PendingItemsModal({
     value: item.tipo,
     label: item.label
   }));
+  const summaryItems = (data.resumo || []).filter((item) => !['SEM_CIDADE', 'SEM_VALOR_FINANCEIRO'].includes(item.tipo));
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-slate-950/60 p-4">
@@ -1115,19 +1116,21 @@ function PendingItemsModal({
             </div>
           </div>
 
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {(data.resumo || []).length === 0 && (
-              <div className="rounded-md border border-line bg-panel px-3 py-2 text-sm font-semibold text-slate-600">
-                Nenhuma pendência encontrada.
-              </div>
-            )}
-            {(data.resumo || []).map((item) => (
-              <div key={item.tipo} className="rounded-md border border-line bg-panel px-3 py-2">
-                <p className="text-[11px] font-bold uppercase text-slate-500" title={item.label}>{item.label}</p>
-                <p className="mt-1 text-lg font-bold leading-none text-ink">{Number(item.total || 0).toLocaleString('pt-BR')}</p>
-              </div>
-            ))}
-          </div>
+          {((data.resumo || []).length === 0 || summaryItems.length > 0) && (
+            <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {(data.resumo || []).length === 0 && (
+                <div className="rounded-md border border-line bg-panel px-3 py-2 text-sm font-semibold text-slate-600">
+                  Nenhuma pendência encontrada.
+                </div>
+              )}
+              {summaryItems.map((item) => (
+                <div key={item.tipo} className="rounded-md border border-line bg-panel px-3 py-2">
+                  <p className="text-[11px] font-bold uppercase text-slate-500" title={item.label}>{item.label}</p>
+                  <p className="mt-1 text-lg font-bold leading-none text-ink">{Number(item.total || 0).toLocaleString('pt-BR')}</p>
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
             <SearchableMultiSelectField
