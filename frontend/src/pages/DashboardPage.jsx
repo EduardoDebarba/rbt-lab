@@ -10,7 +10,7 @@
   Tooltip
 } from 'chart.js';
 import { Bar, Line, Pie } from 'react-chartjs-2';
-import { AlertTriangle, BarChart3, BookOpen, Cable, Download, Edit, ExternalLink, FileText, Filter, Plus, RefreshCw, Search, Trash2, UsersRound, X } from 'lucide-react';
+import { AlertTriangle, BarChart3, BookOpen, Cable, Download, Edit, ExternalLink, FileText, Filter, Plus, Search, Trash2, UsersRound, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import ErrorAlert from '../components/ErrorAlert.jsx';
@@ -715,10 +715,6 @@ function DashboardPage() {
           <h2 className="text-xl font-bold">Dashboard</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-secondary" type="button" onClick={() => loadDashboard()} disabled={loading}>
-            <RefreshCw size={16} aria-hidden="true" />
-            Atualizar
-          </button>
           <button className="btn btn-secondary" type="button" onClick={() => setReportOpen(true)}>
             <FileText size={16} aria-hidden="true" />
             Gerar Relatório
@@ -1359,7 +1355,6 @@ function DashboardPage() {
           onDelete={deleteTeamCity}
           onFieldChange={updateTeamCityField}
           onSave={saveTeamCity}
-          onReload={loadTeamCities}
           onClose={() => setTeamCitiesOpen(false)}
         />
       )}
@@ -1581,7 +1576,6 @@ function TeamCitiesModal({
   onDelete,
   onFieldChange,
   onSave,
-  onReload,
   onClose
 }) {
   const isEdit = mode === 'edit';
@@ -1628,10 +1622,6 @@ function TeamCitiesModal({
             <h3 className="text-lg font-bold text-ink">Equipes/Cidades</h3>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className="btn btn-secondary" type="button" onClick={onReload} disabled={loading}>
-              <RefreshCw size={16} aria-hidden="true" />
-              Atualizar
-            </button>
             <button className="btn btn-secondary h-10 w-10 px-0" type="button" onClick={onClose} title="Fechar" aria-label="Fechar">
               <X size={16} aria-hidden="true" />
             </button>

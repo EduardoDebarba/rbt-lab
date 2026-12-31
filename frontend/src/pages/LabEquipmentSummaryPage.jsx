@@ -1,4 +1,4 @@
-import { Filter, RefreshCw, X } from 'lucide-react';
+import { Filter, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import ErrorAlert from '../components/ErrorAlert.jsx';
@@ -86,10 +86,6 @@ function LabEquipmentSummaryPage() {
         <div>
           <h2 className="text-xl font-bold">Equipamentos do laboratório</h2>
         </div>
-        <button className="btn btn-secondary" type="button" onClick={() => loadItems()} disabled={loading}>
-          <RefreshCw size={16} aria-hidden="true" />
-          Atualizar
-        </button>
       </div>
 
       <div className="rounded-lg border border-line bg-white p-3">

@@ -9,7 +9,7 @@ import {
   Tooltip
 } from 'chart.js';
 import { Bar, Line } from 'react-chartjs-2';
-import { BarChart3, Edit, Filter, RefreshCw, Save, Search, Tags, X } from 'lucide-react';
+import { BarChart3, Edit, Filter, Save, Search, Tags, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import ErrorAlert from '../components/ErrorAlert.jsx';
@@ -304,12 +304,6 @@ function FinancePage() {
             <Tags size={16} aria-hidden="true" />
             Valores dos Modelos
           </button>
-          {isSuperAdmin && (
-            <button className="btn btn-secondary" type="button" onClick={() => loadFinance()} disabled={loading}>
-              <RefreshCw size={16} aria-hidden="true" />
-              Atualizar
-            </button>
-          )}
         </div>
       </div>
 

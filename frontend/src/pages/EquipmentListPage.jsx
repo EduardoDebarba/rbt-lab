@@ -1,4 +1,4 @@
-import { Download, Edit, Eye, ListChecks, LoaderCircle, Plus, RefreshCw, Save, Search, Trash2, Upload, X } from 'lucide-react';
+import { Download, Edit, Eye, ListChecks, LoaderCircle, Plus, Save, Search, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -521,10 +521,6 @@ function EquipmentListPage() {
           <h2 className="text-xl font-bold">Equipamentos</h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-secondary" type="button" onClick={() => loadEquipamentos()}>
-            <RefreshCw size={16} aria-hidden="true" />
-            Atualizar
-          </button>
           {isAdmin && (
             <>
               <button className="btn btn-secondary" type="button" onClick={openPendingModal}>
@@ -916,7 +912,6 @@ function EquipmentListPage() {
           onFilterChange={updatePendingFilter}
           onApply={() => loadPendingItems(pendingFilters)}
           onClear={clearPendingFilters}
-          onRefresh={() => loadPendingItems(pendingFilters)}
           onView={viewEquipamento}
           equipmentListState={{ page: pagination.page, pageSize, filters }}
           onClose={() => {
@@ -1080,7 +1075,6 @@ function PendingItemsModal({
   onFilterChange,
   onApply,
   onClear,
-  onRefresh,
   onView,
   equipmentListState,
   onClose
@@ -1106,10 +1100,6 @@ function PendingItemsModal({
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button className="btn btn-secondary" type="button" onClick={onRefresh} disabled={loading}>
-                <RefreshCw size={16} aria-hidden="true" />
-                Atualizar
-              </button>
               <button className="btn btn-secondary h-9 w-9 px-0" type="button" onClick={onClose} title="Fechar" aria-label="Fechar">
                 <X size={16} aria-hidden="true" />
               </button>

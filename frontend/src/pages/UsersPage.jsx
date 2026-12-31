@@ -1,4 +1,4 @@
-import { ChevronDown, LoaderCircle, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { ChevronDown, LoaderCircle, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import ErrorAlert from '../components/ErrorAlert.jsx';
@@ -102,10 +102,6 @@ function UsersPage() {
     <section className="space-y-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <h2 className="text-xl font-bold">Usuários</h2>
-        <button className="btn btn-secondary" type="button" onClick={loadUsuarios} disabled={loading}>
-          <RefreshCw size={16} aria-hidden="true" />
-          Atualizar
-        </button>
       </div>
 
       <ErrorAlert message={error} />
