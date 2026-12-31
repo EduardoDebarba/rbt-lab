@@ -7,6 +7,7 @@ import ErrorAlert from '../components/ErrorAlert.jsx';
 import { MultiSelectField, SearchableMultiSelectField, TextField } from '../components/FormFields.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import api, { getBackendMessage } from '../lib/api';
+import { toSelectOptions } from '../lib/selectOptions';
 import { useAuth } from '../lib/auth.jsx';
 import { labelFrom, ORIGENS, SITUACOES, STATUS } from '../lib/constants';
 
@@ -1026,13 +1027,6 @@ function compactFilters(filters) {
       .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : value])
       .filter(([, value]) => value !== '')
   );
-}
-
-function toSelectOptions(items) {
-  return items.map((item) => ({
-    value: typeof item === 'string' ? item : item.nome,
-    label: typeof item === 'string' ? item : item.nome
-  }));
 }
 
 function mergeNames(items, name) {

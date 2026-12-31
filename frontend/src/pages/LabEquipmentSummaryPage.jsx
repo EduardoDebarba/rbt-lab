@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import { MultiSelectField, SearchableMultiSelectField, TextField } from '../components/FormFields.jsx';
 import api, { getBackendMessage } from '../lib/api';
+import { toSelectOptions } from '../lib/selectOptions';
 import { SITUACOES } from '../lib/constants';
 
 const initialFilters = {
@@ -210,13 +211,6 @@ function compact(filters) {
       .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : value])
       .filter(([, value]) => value !== '')
   );
-}
-
-function toSelectOptions(items) {
-  return items.map((item) => ({
-    value: typeof item === 'string' ? item : item.nome,
-    label: typeof item === 'string' ? item : item.nome
-  }));
 }
 
 function MetricCard({ label, value }) {

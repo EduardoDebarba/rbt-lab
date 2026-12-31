@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import { MultiSelectField, SearchableMultiSelectField, TextField } from '../components/FormFields.jsx';
 import api, { getBackendMessage } from '../lib/api';
+import { toSelectOptions } from '../lib/selectOptions';
 import { CATEGORIAS_EQUIPAMENTO, FABRICANTES_EQUIPAMENTO, SITUACOES } from '../lib/constants.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useThemeMode } from '../lib/theme.js';
@@ -1350,13 +1351,6 @@ function compact(filters) {
       .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : value])
       .filter(([, value]) => value !== '')
   );
-}
-
-function toSelectOptions(items) {
-  return items.map((item) => ({
-    value: item.nome || item.value || item,
-    label: item.nome || item.label || item
-  }));
 }
 
 function inferFabricante(modelo) {

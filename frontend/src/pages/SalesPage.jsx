@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import { MultiSelectField, SearchableMultiSelectField, TextField } from '../components/FormFields.jsx';
 import api, { getBackendMessage } from '../lib/api';
+import { toSelectOptions } from '../lib/selectOptions';
 import { useThemeMode } from '../lib/theme.js';
 
 ChartJS.register(
@@ -174,7 +175,7 @@ function SalesPage() {
           <SearchableMultiSelectField
             label="Comprador"
             value={filters.comprador}
-            options={compradores.map((comprador) => ({ value: comprador, label: comprador }))}
+            options={toSelectOptions(compradores)}
             placeholder="Filtrar por comprador"
             emptyText="Nenhum comprador encontrado."
             allowCustom
@@ -323,13 +324,6 @@ function compact(filters) {
       .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : value])
       .filter(([, value]) => value !== '')
   );
-}
-
-function toSelectOptions(items) {
-  return items.map((item) => ({
-    value: item.nome,
-    label: item.nome
-  }));
 }
 
 function formatNumber(value) {

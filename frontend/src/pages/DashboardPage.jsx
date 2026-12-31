@@ -18,6 +18,7 @@ import ConfirmDeleteModal from '../components/ConfirmDeleteModal.jsx';
 import { MultiSelectField, SearchableMultiSelectField, SelectField, TextField } from '../components/FormFields.jsx';
 import GuideModal from '../components/GuideModal.jsx';
 import api, { getBackendMessage } from '../lib/api';
+import { toSelectOptions } from '../lib/selectOptions';
 import { useAuth } from '../lib/auth.jsx';
 import { ORIGENS, SITUACOES, STATUS } from '../lib/constants';
 import { useThemeMode } from '../lib/theme.js';
@@ -3611,13 +3612,6 @@ function compact(filters) {
       .map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : value])
       .filter(([, value]) => value !== '')
   );
-}
-
-function toSelectOptions(items) {
-  return items.map((item) => ({
-    value: typeof item === 'string' ? item : item.nome,
-    label: typeof item === 'string' ? item : item.nome
-  }));
 }
 
 function formatNumber(value) {
