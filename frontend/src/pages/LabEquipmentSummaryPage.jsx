@@ -214,8 +214,8 @@ function compact(filters) {
 
 function toSelectOptions(items) {
   return items.map((item) => ({
-    value: item.nome,
-    label: item.nome
+    value: typeof item === 'string' ? item : item.nome,
+    label: typeof item === 'string' ? item : item.nome
   }));
 }
 
